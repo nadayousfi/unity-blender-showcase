@@ -59,7 +59,10 @@ public sealed class CrystalPlayerController : MonoBehaviour
     {
         moveSpeed = Mathf.Max(0f, moveSpeed);
         jumpHeight = Mathf.Max(0f, jumpHeight);
-        gravity = gravity > 0f ? -gravity : gravity;
+        if (gravity >= 0f)
+        {
+            gravity = -Mathf.Max(0.01f, gravity);
+        }
     }
 #endif
 }
