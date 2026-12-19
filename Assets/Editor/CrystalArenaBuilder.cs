@@ -49,7 +49,7 @@ public static class CrystalArenaBuilder
         {
             float angle = i * Mathf.PI * 2f / 8f;
             Vector3 pos = new Vector3(Mathf.Cos(angle) * 5f, 1.2f, Mathf.Sin(angle) * 5f);
-            GameObject crystal = GameObject.CreatePrimitive(PrimitiveType.Octahedron);
+            GameObject crystal = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             crystal.name = "Crystal " + (i + 1);
             crystal.transform.position = pos;
             crystal.transform.localScale = Vector3.one * 0.75f;
