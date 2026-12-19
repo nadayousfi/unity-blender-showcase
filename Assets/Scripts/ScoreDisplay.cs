@@ -16,10 +16,31 @@ public sealed class ScoreDisplay : MonoBehaviour
 
     private void OnEnable()
     {
+        SubscribeToGameManager();
+    }
+
+    private void OnDisable()
+    {
+        UnsubscribeFromGameManager();
+    }
+
+    /// <summary>Assigns or replaces the score source at runtime or during editor setup.</summary>
+    /// <param name="manager">The game manager that owns the score.</param>
+    public void SetGameManagerReference(CrystalGameManager manager)
+    {
+        UnsubscribeFromGameManager();
+        gameManager = manager;
+
+        if (isActiveAndEnabled)
+        {
+            SubscribeToGameManager();
+        }
+    }
+
+    private void SubscribeToGameManager()
+    {
         if (gameManager == null)
         {
-            Debug.LogError("ScoreDisplay requires a CrystalGameManager reference.", this);
-            enabled = false;
             return;
         }
 
@@ -27,7 +48,7 @@ public sealed class ScoreDisplay : MonoBehaviour
         UpdateScore(gameManager.Score);
     }
 
-    private void OnDisable()
+    private void UnsubscribeFromGameManager()
     {
         if (gameManager != null)
         {
@@ -35,21 +56,13 @@ public sealed class ScoreDisplay : MonoBehaviour
         }
     }
 
-    /// <summary>Assigns the score source. Intended for editor-generated UI setup.</summary>
-    /// <param name="manager">The game manager that owns the score.</param>
-    public void SetGameManagerReference(CrystalGameManager manager)
-    {
-        gameManager = manager;
-        if (!enabled && gameObject.activeInHierarchy)
-        {
-            enabled = true;
-        }
-    }
-
     /// <summary>Updates the label with the latest score.</summary>
     /// <param name="score">Number of collected crystals.</param>
     private void UpdateScore(int score)
     {
-        scoreText.text = $"Crystals: {score}";
+        if (scoreText != null)
+        {
+            scoreText.text = $"Crystals: {score}";
+        }
     }
 }
