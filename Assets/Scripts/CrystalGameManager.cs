@@ -1,37 +1,32 @@
+using System;
 using UnityEngine;
-using UnityEngine.UI;
 
-public class CrystalGameManager : MonoBehaviour
+/// <summary>Owns the crystal collection score for the current game session.</summary>
+public sealed class CrystalGameManager : MonoBehaviour
 {
-    public static CrystalGameManager Instance { get; private set; }
-    private int score;
-    private Text scoreText;
+    /// <summary>Raised whenever the score changes, with the updated score.</summary>
+    public event Action<int> ScoreChanged;
 
-    private void Awake()
+    public int Score { get; private set; }
+
+    private void OnEnable()
     {
-        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
-        Instance = this;
+        CrystalCollectible.Collected += HandleCrystalCollected;
     }
 
-    private void Start() => UpdateScore();
-
-    public void CollectCrystal()
+    private void OnDisable()
     {
-        score++;
-        UpdateScore();
+        CrystalCollectible.Collected -= HandleCrystalCollected;
     }
 
-    private void UpdateScore()
+    private void HandleCrystalCollected(CrystalCollectible collectible)
     {
-        if (scoreText == null)
+        if (collectible == null)
         {
-            Canvas canvas = FindObjectOfType<Canvas>();
-            if (canvas != null)
-            {
-                Transform label = canvas.transform.Find("ScoreText");
-                if (label != null) scoreText = label.GetComponent<Text>();
-            }
+            return;
         }
-        if (scoreText != null) scoreText.text = "Crystals: " + score;
+
+        Score++;
+        ScoreChanged?.Invoke(Score);
     }
 }
